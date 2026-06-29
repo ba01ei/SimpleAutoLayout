@@ -117,7 +117,7 @@ open class SimpleAutoLayout: NSObject {
         place(item, from: [:], size: size, alignToLast: alignToLast)
         if let endWithMargin = endWithMargin {
             if safeArea, #available(iOS 11.0, *) {
-                item.rightAnchor.constraint(equalTo: superview.safeAreaLayoutGuide.rightAnchor, constant: -endWithMargin)
+                _ = item.rightAnchor.constraint(equalTo: superview.safeAreaLayoutGuide.rightAnchor, constant: -endWithMargin)
             } else {
                 addConstraint(item, a1: .right, item2: superview, a2: .right, constant: -endWithMargin)
             }
@@ -132,7 +132,7 @@ open class SimpleAutoLayout: NSObject {
         place(item, from: [:], size: size, alignToLast: alignToLast)
         if let endWithMargin = endWithMargin {
             if safeArea, #available(iOS 11.0, *) {
-                item.trailingAnchor.constraint(equalTo: superview.safeAreaLayoutGuide.trailingAnchor, constant: -endWithMargin)
+                _ = item.trailingAnchor.constraint(equalTo: superview.safeAreaLayoutGuide.trailingAnchor, constant: -endWithMargin)
             } else {
                 addConstraint(item, a1: .trailing, item2: superview, a2: .trailing, constant: -endWithMargin)
             }
