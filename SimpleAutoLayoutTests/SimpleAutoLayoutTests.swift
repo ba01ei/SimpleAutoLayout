@@ -7,30 +7,85 @@
 //
 
 import XCTest
+import UIKit
 @testable import SimpleAutoLayout
 
 class SimpleAutoLayoutTests: XCTestCase {
-    
-    override func setUp() {
-        super.setUp()
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+
+    func testPlaceAddsSubviewAndDisablesAutoresizingMask() {
+        let superview = UIView()
+        let view = UIView()
+        SimpleAutoLayout(on: superview).place(view, from: [.left: 0, .top: 0])
+        XCTAssertTrue(superview.subviews.contains(view))
+        XCTAssertFalse(view.translatesAutoresizingMaskIntoConstraints)
     }
-    
-    override func tearDown() {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-        super.tearDown()
+
+    func testPlaceCreatesEdgeAndSizeConstraints() {
+        let superview = UIView()
+        let view = UIView()
+        let sal = SimpleAutoLayout(on: superview)
+        sal.place(view, from: [.left: 10, .top: 20], size: [.w: 100, .h: 50])
+
+        XCTAssertEqual(sal.constraint(view, a1: .left, item2: superview, a2: .left)?.constant, 10)
+        XCTAssertEqual(sal.constraint(view, a1: .top, item2: superview, a2: .top)?.constant, 20)
+        XCTAssertEqual(sal.constraint(view, a1: .width)?.constant, 100)
+        XCTAssertEqual(sal.constraint(view, a1: .height)?.constant, 50)
     }
-    
-    func testExample() {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+
+    func testGoRightCreatesHorizontalSpacingConstraint() {
+        let superview = UIView()
+        let viewA = UIView()
+        let viewB = UIView()
+        let sal = SimpleAutoLayout(on: superview)
+        sal.place(viewA, from: [.left: 0, .top: 0], size: [.w: 50, .h: 50])
+            .goRight(viewB, distance: 10, size: [.w: 50, .h: 50])
+
+        let spacing = sal.constraint(viewB, a1: .left, item2: viewA, a2: .right)
+        XCTAssertNotNil(spacing)
+        XCTAssertEqual(spacing?.constant, 10)
+        XCTAssertTrue(superview.subviews.contains(viewB))
     }
-    
-    func testPerformanceExample() {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
-        }
+
+    func testAspectRatioUsesMultiplier() {
+        let superview = UIView()
+        let view = UIView()
+        let sal = SimpleAutoLayout(on: superview)
+        sal.place(view, from: [.left: 0, .top: 0]).aspectRatio(view, 2)
+
+        let ratio = sal.constraint(view, a1: .width, item2: view, a2: .height)
+        XCTAssertNotNil(ratio)
+        XCTAssertEqual(ratio?.multiplier, 2)
     }
-    
+
+    func testUpdateConstantChangesExistingConstraint() {
+        let superview = UIView()
+        let view = UIView()
+        let sal = SimpleAutoLayout(on: superview)
+        sal.place(view, from: [.top: 10], size: [.w: 30, .h: 30])
+        sal.updateConstant(view, a1: .top, item2: superview, a2: .top, newConstant: 40)
+
+        XCTAssertEqual(sal.constraint(view, a1: .top, item2: superview, a2: .top)?.constant, 40)
+    }
+
+    func testRemoveConstraint() {
+        let superview = UIView()
+        let view = UIView()
+        let sal = SimpleAutoLayout(on: superview)
+        sal.place(view, from: [.left: 5], size: [.w: 30, .h: 30])
+        XCTAssertNotNil(sal.constraint(view, a1: .left, item2: superview, a2: .left))
+
+        sal.removeConstraint(view, a1: .left, item2: superview, a2: .left)
+        XCTAssertNil(sal.constraint(view, a1: .left, item2: superview, a2: .left))
+    }
+
+    func testDestroyAllConstraints() {
+        let superview = UIView()
+        let view = UIView()
+        let sal = SimpleAutoLayout(on: superview)
+        sal.place(view, from: [.left: 5, .top: 5], size: [.w: 30, .h: 30])
+        XCTAssertGreaterThan(superview.constraints.count, 0)
+
+        sal.destroyAllConstraints()
+        XCTAssertEqual(superview.constraints.count, 0)
+    }
 }
