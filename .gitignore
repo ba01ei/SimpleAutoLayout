@@ -22,8 +22,9 @@ DerivedData
 *.hmap
 *.ipa
 
-# CocoaPods
-Pods
+# Swift Package Manager
+.build/
+.swiftpm/
 
 # Build
 iosbuild-output

@@ -19,10 +19,35 @@ SimpleAutoLayout also supports RTL (Right to Left language) and SafeAreaLayoutGu
 
 ## Integration
 
-If you use Cocoapod, in your Podfile, add this line:
+SimpleAutoLayout is distributed with the [Swift Package Manager](https://www.swift.org/package-manager/). Releases are published as git tags using [semantic versioning](https://semver.org).
+
+### Xcode
+
+In Xcode, go to **File ▸ Add Package Dependencies…**, enter the repository URL:
 
 ```
-pod 'SimpleAutoLayout', :git => "git@github.com:ba01ei/SimpleAutoLayout", :tag => "0.4.0"
+https://github.com/ba01ei/SimpleAutoLayout.git
+```
+
+and choose a version rule (for example, *Up to Next Major Version* from `0.5.0`).
+
+### Package.swift
+
+If you depend on SimpleAutoLayout from another package, add it to your `dependencies`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ba01ei/SimpleAutoLayout.git", from: "0.5.0")
+],
+```
+
+and list the product in the target that needs it:
+
+```swift
+.target(
+    name: "YourApp",
+    dependencies: ["SimpleAutoLayout"]
+)
 ```
 
 Then `import SimpleAutoLayout` and you are ready to go.
@@ -84,11 +109,23 @@ Above examples use left and right so it's simpler to visualize. In real code you
 
 # Example
 
-Checkout [SimpleAutoLayoutExample](SimpleAutoLayoutExample/SimpleAutoLayoutExample/ViewController.swift). Go to `SimpleAutoLayoutExample` folder, run `pod install` and `open SimpleAutoLayoutExample.xcworkspace`, choose an iPhone simulator and run. 
+Checkout [SimpleAutoLayoutExample](SimpleAutoLayoutExample/SimpleAutoLayoutExample/ViewController.swift). The example app consumes SimpleAutoLayout as a local Swift package (via the `Package.swift` at the repository root), so there is no extra dependency manager step. Open `SimpleAutoLayoutExample/SimpleAutoLayoutExample.xcodeproj`, choose an iPhone simulator and run. 
 
 The layout result:
 
 ![example.png](https://raw.githubusercontent.com/ba01ei/SimpleAutoLayout/master/example.png)
+
+
+# Versioning & Releasing
+
+Versions are published as annotated git tags using [semantic versioning](https://semver.org), which is what Swift Package Manager resolves against. To cut a new release:
+
+```
+git tag -a 1.0.0 -m "1.0.0"
+git push origin 1.0.0
+```
+
+Consumers pinning `from: "1.0.0"` will then pick it up. (Note: a tag must contain the `Package.swift` manifest to be resolvable as a Swift package, so only tags created after this migration can be used via SPM.)
 
 
 # still not 100% convinced?
